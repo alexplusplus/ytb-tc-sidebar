@@ -25,18 +25,18 @@ defineEmits<{ (e: 'retry'): void; (e: 'seek', seconds: number): void }>();
       <p v-if="statusText" class="mt-4 text-xs text-on-surface-variant">{{ statusText }}</p>
     </div>
     <SectionError v-else-if="state === 'error'" :message="error" @retry="$emit('retry')" />
-    <ul v-else-if="state === 'done'" class="space-y-1">
+    <ul v-else-if="state === 'done'">
       <li v-for="(entry, i) in entries" :key="i">
         <button
           v-if="entry.seconds !== null"
           type="button"
-          class="flex w-full items-baseline gap-3 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-surface"
+          class="flex w-full items-baseline gap-3 rounded-lg px-2 py-0.5 text-left transition-colors hover:bg-surface"
           @click="$emit('seek', entry.seconds)"
         >
           <span class="flex-none font-mono text-sm font-medium text-primary">{{ entry.time }}</span>
           <span class="text-sm text-on-surface">{{ entry.label }}</span>
         </button>
-        <div v-else class="flex items-baseline gap-3 px-2 py-1.5">
+        <div v-else class="flex items-baseline gap-3 px-2 py-0.5">
           <span class="text-sm text-on-surface">{{ entry.time }} {{ entry.label }}</span>
         </div>
       </li>
