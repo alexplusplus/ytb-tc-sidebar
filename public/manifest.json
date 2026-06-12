@@ -4,8 +4,16 @@
   "version": "0.1.0",
   "description": "Right-click a YouTube video link and open it in a sidebar with an AI summary and clickable timestamps.",
   "minimum_chrome_version": "116",
-  "permissions": ["sidePanel", "contextMenus", "storage"],
-  "host_permissions": ["https://timecoder.netlify.app/*"],
+  "permissions": [
+    "sidePanel",
+    "contextMenus",
+    "storage",
+    "declarativeNetRequestWithHostAccess"
+  ],
+  "host_permissions": [
+    "https://timecoder.netlify.app/*",
+    "https://www.youtube.com/*"
+  ],
   "background": {
     "service_worker": "background.js",
     "type": "module"
