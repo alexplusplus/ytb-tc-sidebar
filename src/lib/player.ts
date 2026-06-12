@@ -30,9 +30,11 @@ export const EMBED_ERROR_MESSAGES: Record<number, string> = {
   100: 'This video was not found or is private.',
   101: 'The video owner does not allow embedded playback.',
   150: 'The video owner does not allow embedded playback.',
-  // 153 = embed request carried no Referer. The extension's declarativeNetRequest
-  // rule (see background.ts) sets one; seeing this means the rule didn't apply —
+  // 152/153 = YouTube rejected the embed's client identity (Referer). The
+  // extension's declarativeNetRequest rule (see background.ts) sets a valid
+  // one; seeing these means the rule didn't apply or its value was rejected —
   // reload the extension at chrome://extensions.
+  152: 'YouTube rejected the embedded player identity. Try reloading the extension.',
   153: 'YouTube blocked playback (missing embed identification). Try reloading the extension.',
 };
 

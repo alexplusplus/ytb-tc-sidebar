@@ -56,6 +56,9 @@ by name. `public/` (manifest, icons) is copied into `dist/` verbatim.
   (`initiatorDomains: [chrome.runtime.id]`); requires the
   `declarativeNetRequestWithHostAccess` permission + `https://www.youtube.com/*`
   host permission. Do not remove either when touching the manifest.
+  The Referer value must be a fully-qualified HTTPS URL identifying the client;
+  `https://www.youtube.com/` itself is rejected with error **152** — use the
+  companion web app origin (`https://timecoder.netlify.app/`).
 - `GET /api/transcript?video_id=` — throws on failure → fall back to `GET /api/transcript-ytjs`
 - `GET /api/timecodes?video_id=` → `{timecodes, video_title}` (sync) or `{status:'processing'}` (background job)
 - `GET /api/timecodes-status?video_id=` → `{status:'processing'|'done'|'error', timecodes?, video_title?}`

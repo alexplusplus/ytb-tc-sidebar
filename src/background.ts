@@ -48,7 +48,12 @@ chrome.runtime.onInstalled.addListener(() => {
             {
               header: 'referer',
               operation: chrome.declarativeNetRequest.HeaderOperation.SET,
-              value: 'https://www.youtube.com/',
+              // Must be a fully-qualified HTTPS URL identifying this client
+              // (YouTube "embedded player API client identity"). Claiming
+              // www.youtube.com itself is rejected with player error 152;
+              // the companion web app's origin presents as a normal website
+              // embed, which YouTube accepts.
+              value: 'https://timecoder.netlify.app/',
             },
           ],
         },
