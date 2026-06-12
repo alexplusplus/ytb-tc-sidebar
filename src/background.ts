@@ -15,6 +15,11 @@ const YOUTUBE_LINK_PATTERNS = [
   'https://youtu.be/*',
 ];
 
+// YouTube enforces embed identity via the Referer header (player error 153),
+// but Chrome never sends a Referer from chrome-extension:// pages. This rule
+// sets one on embed requests initiated by this extension only.
+const EMBED_REFERER_RULE_ID = 1;
+
 chrome.runtime.onInstalled.addListener(() => {
   // removeAll first: menus persist across updates and re-creating the same id throws.
   chrome.contextMenus.removeAll(() => {
@@ -26,6 +31,30 @@ chrome.runtime.onInstalled.addListener(() => {
     });
   });
   chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
+  void chrome.declarativeNetRequest.updateDynamicRules({
+    removeRuleIds: [EMBED_REFERER_RULE_ID],
+    addRules: [
+      {
+        id: EMBED_REFERER_RULE_ID,
+        priority: 1,
+        condition: {
+          initiatorDomains: [chrome.runtime.id],
+          requestDomains: ['www.youtube.com'],
+          resourceTypes: [chrome.declarativeNetRequest.ResourceType.SUB_FRAME],
+        },
+        action: {
+          type: chrome.declarativeNetRequest.RuleActionType.MODIFY_HEADERS,
+          requestHeaders: [
+            {
+              header: 'referer',
+              operation: chrome.declarativeNetRequest.HeaderOperation.SET,
+              value: 'https://www.youtube.com/',
+            },
+          ],
+        },
+      },
+    ],
+  });
 });
 
 chrome.contextMenus.onClicked.addListener((info, tab) => {

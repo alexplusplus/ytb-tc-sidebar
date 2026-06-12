@@ -50,6 +50,12 @@ by name. `public/` (manifest, icons) is copied into `dist/` verbatim.
   with an empty body** — `getJson` maps that to `undefined`; never `res.json()` it.
 - YouTube embeds: never pass `origin=` to `/embed` from an extension page —
   `chrome-extension://` origins make the player fail to initialize.
+- YouTube embed error **153** = missing Referer (extension pages never send one).
+  Fixed by a `declarativeNetRequest` dynamic rule in `background.ts` that sets a
+  Referer on `sub_frame` requests to `www.youtube.com` initiated by this extension
+  (`initiatorDomains: [chrome.runtime.id]`); requires the
+  `declarativeNetRequestWithHostAccess` permission + `https://www.youtube.com/*`
+  host permission. Do not remove either when touching the manifest.
 - `GET /api/transcript?video_id=` — throws on failure → fall back to `GET /api/transcript-ytjs`
 - `GET /api/timecodes?video_id=` → `{timecodes, video_title}` (sync) or `{status:'processing'}` (background job)
 - `GET /api/timecodes-status?video_id=` → `{status:'processing'|'done'|'error', timecodes?, video_title?}`
