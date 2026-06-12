@@ -45,8 +45,11 @@ by name. `public/` (manifest, icons) is copied into `dist/` verbatim.
 
 ## Backend API contract (verified against the live deployment)
 
-- `GET /api/transcript-cache?video_id=` → `{status: 'none'|'transcript'|'processing'|'timecodes', data?, video_title?}`
-  (`data` = timecodes text when status is `timecodes`)
+- `GET /api/transcript-cache?video_id=` → `{status: 'transcript'|'processing'|'timecodes', data?, video_title?}`
+  (`data` = timecodes text when status is `timecodes`). **Uncached video → HTTP 204
+  with an empty body** — `getJson` maps that to `undefined`; never `res.json()` it.
+- YouTube embeds: never pass `origin=` to `/embed` from an extension page —
+  `chrome-extension://` origins make the player fail to initialize.
 - `GET /api/transcript?video_id=` — throws on failure → fall back to `GET /api/transcript-ytjs`
 - `GET /api/timecodes?video_id=` → `{timecodes, video_title}` (sync) or `{status:'processing'}` (background job)
 - `GET /api/timecodes-status?video_id=` → `{status:'processing'|'done'|'error', timecodes?, video_title?}`

@@ -30,7 +30,15 @@ async function getJson<T>(
     }
     throw new ApiError(message, res.status);
   }
-  return res.json() as Promise<T>;
+  // transcript-cache answers 204 (empty body) when nothing is cached.
+  const text = await res.text();
+  if (res.status === 204 || text === '') return undefined as T;
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    // e.g. an HTML page served on a route that isn't deployed yet
+    throw new ApiError('Unexpected response from the server.', res.status);
+  }
 }
 
 export interface TranscriptCacheResponse {
@@ -60,7 +68,12 @@ export interface SummaryResponse {
 }
 
 export function getTranscriptCache(videoId: string, signal?: AbortSignal) {
-  return getJson<TranscriptCacheResponse>('/api/transcript-cache', { video_id: videoId }, signal);
+  // undefined = HTTP 204: video not in the cache at all.
+  return getJson<TranscriptCacheResponse | undefined>(
+    '/api/transcript-cache',
+    { video_id: videoId },
+    signal,
+  );
 }
 
 /** Fetches the transcript, falling back to the youtubei.js route — same order as the web app. */

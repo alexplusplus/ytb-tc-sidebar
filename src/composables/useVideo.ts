@@ -84,6 +84,7 @@ export function useVideo() {
       summary.state = 'done';
     } catch (err) {
       if (isStale(token) || signal.aborted) return;
+      console.error('[ytb-tc] summary failed:', err);
       summary.error = errorMessage(err);
       summary.state = 'error';
     }
@@ -109,6 +110,7 @@ export function useVideo() {
       throw new Error('Timed out waiting for timestamps. Please try again.');
     } catch (err) {
       if (isStale(token) || signal.aborted) return;
+      console.error('[ytb-tc] timecodes polling failed:', err);
       timestamps.error = errorMessage(err);
       timestamps.state = 'error';
       timestamps.statusText = '';
@@ -130,6 +132,7 @@ export function useVideo() {
       }
     } catch (err) {
       if (isStale(token) || signal.aborted) return;
+      console.error('[ytb-tc] timecodes failed:', err);
       timestamps.error = errorMessage(err);
       timestamps.state = 'error';
       timestamps.statusText = '';
@@ -163,21 +166,22 @@ export function useVideo() {
     timestamps.statusText = 'Checking database...';
 
     try {
+      // undefined (HTTP 204) = nothing cached for this video yet.
       const cache = await getTranscriptCache(id, signal);
       if (isStale(token)) return;
 
-      if (cache.status === 'timecodes' && cache.data != null) {
+      if (cache?.status === 'timecodes' && cache.data != null) {
         // UC2: warm cache — timecodes are ready, only the summary may need work.
         transcriptReady = true;
         applyTimecodes(cache.data, cache.video_title);
         void runSummary(id, token, signal);
-      } else if (cache.status === 'processing') {
+      } else if (cache?.status === 'processing') {
         // A background timecodes job is already running for this video.
         transcriptReady = true;
         void runSummary(id, token, signal);
         timestamps.statusText = 'Processing timestamps...';
         void pollTimecodes(id, token, signal);
-      } else if (cache.status === 'transcript') {
+      } else if (cache?.status === 'transcript') {
         transcriptReady = true;
         void runSummary(id, token, signal);
         void runTimecodes(id, token, signal);
@@ -191,6 +195,7 @@ export function useVideo() {
       }
     } catch (err) {
       if (isStale(token) || signal.aborted) return;
+      console.error('[ytb-tc] video load failed:', err);
       const message = errorMessage(err);
       summary.state = 'error';
       summary.error = message;
